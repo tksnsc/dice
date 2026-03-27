@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ダイスシミュレーター</title>
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: sans-serif;
+  background: #f5f4f0;
+  display: flex;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.container {
+  width: 100%;
+  max-width: 600px;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.zones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.zone {
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+}
+
+.dice-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.die {
+  width: 50px;
+  height: 50px;
+  border: 1px solid #333;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+.zone-sum {
+  font-size: 20px;
+  margin: 5px 0;
+}
+
+button {
+  padding: 6px 10px;
+  margin-top: 5px;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h1>ダイス</h1>
+
+  <button onclick="rollAll()">全部振る</button>
+
+  <div class="zones">
+    <div class="zone">
+      <div>資材ダイス</div>
+      <div id="left-dice" class="dice-row"></div>
+      <div id="left-sum" class="zone-sum">—</div>
+      <button onclick="rollZone('left')">振る</button>
+    </div>
+
+    <div class="zone">
+      <div>進捗ダイス</div>
+      <div id="right-dice" class="dice-row"></div>
+      <div id="right-sum" class="zone-sum">—</div>
+      <button onclick="rollZone('right')">振る</button>
+    </div>
+  </div>
+
+  <h2 style="text-align:center;margin-top:15px;">
+    合計: <span id="total">—</span>
+  </h2>
+</div>
+
+<script>
+const state = { left: [], right: [] };
+
+const CUSTOM_DICE = {
+  left: ["1","1","2","2","3","盗"],
+  right: ["0/2","1/1","2/0","1/2","2/1","?"]
+};
+
+function randDie(zone) {
+  const faces = CUSTOM_DICE[zone];
+  return faces[Math.floor(Math.random() * faces.length)];
+}
+
+function makeDie(val) {
+  return `<div class="die">${val}</div>`;
+}
+
+function rollZone(zone) {
+  const vals = Array.from({ length: 3 }, () => randDie(zone));
+  state[zone] = vals;
+
+  document.getElementById(zone + "-dice").innerHTML =
+    vals.map(makeDie).join("");
+
+  const sum = vals
+    .map(v => parseInt(v))
+    .filter(v => !isNaN(v))
+    .reduce((a,b) => a + b, 0);
+
+  document.getElementById(zone + "-sum").textContent = sum;
+
+  updateTotal();
+}
+
+function rollAll() {
+  rollZone("left");
+  rollZone("right");
+}
+
+function updateTotal() {
+  const all = [...state.left, ...state.right];
+
+  const total = all
+    .map(v => parseInt(v))
+    .filter(v => !isNaN(v))
+    .reduce((a,b) => a + b, 0);
+
+  document.getElementById("total").textContent = total;
+}
+</script>
+</body>
+</html>
